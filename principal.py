@@ -1,11 +1,11 @@
-"""The principal's problem (Eq. (1)): choose a rule in the unit ball B(1),
+"""The principal's problem (Eqs. (2) and (3), Section 2.3): choose a rule in the unit ball B(1),
 
-    unconstrained :  max_{w in B(1)} OBJ(w)
-    beta-fair     :  max_{w in B(1)} OBJ(w)   s.t.  Delta(w) <= beta,
+    unconstrained :  max_{w in B(1)} OBJ(w)                                    (Eq. (3))
+    beta-fair     :  max_{w in B(1)} OBJ(w)   s.t.  Delta(w) <= beta,          (Eq. (2))
 
 for the two objectives
 
-    accuracy       ACC(w) = -||w - w*||_2^2                                  (Lemma A.1)
+    accuracy       ACC(w) = -||w - w*||_2^2                                  (Section 2.3)
     social welfare SW(w)  = <w_tilde, w>,
                    w_tilde = (C A_1^{-1} C^T Pi_1 + C A_2^{-1} C^T Pi_2)^T w*   (Lemma A.2)
 

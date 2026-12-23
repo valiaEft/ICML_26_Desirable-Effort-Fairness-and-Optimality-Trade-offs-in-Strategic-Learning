@@ -72,6 +72,21 @@ class TestSetups(unittest.TestCase):
                 np.testing.assert_allclose(I.w_tilde, (I.C @ E1 + I.C @ E2).T @ I.w_star)
                 self.assertLessEqual(np.linalg.norm(I.w_star), 1 + 1e-12)
 
+    def test_adult_pc_orientation(self):
+        # the sign of the PC1 scores is fixed; the published Country accuracy losses at
+        # beta = 0 change (0.420 / 0.304) if the occupation score is flipped
+        from experiments.adult import setup as adult
+        df = adult.load()
+        X = adult.features(df)
+        edu = df["education-num"].to_numpy(float)
+        for col in (adult.NODES.index("workclass"), adult.NODES.index("occupation")):
+            self.assertGreater(np.corrcoef(X[:, col], edu)[0, 1], 0)
+        insts = self.data["ADULT"][2]
+        for costs, published in (("uniform", 0.34257), ("nonuniform", 0.38936)):
+            I = insts[("Country", costs)]
+            r = constrained(I, "acc", "l1", 0.0)
+            self.assertAlmostEqual(-r.value, published, delta=5e-5)
+
     def test_taiwan_score_is_creditworthiness(self):
         # label 1 = default; w* = -r, so more payment delay lowers the score
         I = next(iter(self.data["TAIWAN"][2].values()))

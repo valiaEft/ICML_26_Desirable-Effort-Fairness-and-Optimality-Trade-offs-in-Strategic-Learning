@@ -6,7 +6,7 @@ A principal deploys a linear scoring rule `w`. Agents in two groups learn about 
 
 ## Layout
 
-```
+```text
 causal_matrix.py     contribution matrix C = (I - W)^{-1} of a weighted DAG
 best_response.py     agents' best response x_e = A_g^{-1} C^T Pi_g w and the Instance container
 fairness_defs.py     discrepancy matrix M and the fairness measures (l1, squared l2)
@@ -90,6 +90,15 @@ For every partition and cost configuration they also check:
 | Reference rule `w*` | logistic regression on the 8 features, projected onto the unit ball (stored in `setup.py`) | minus the logistic-regression coefficients for default, so higher scores mean greater creditworthiness |
 | Costs | `A1 = A2 = I`; `A1 = I, A2 = 2I`; random `A2 = 2 A1` (seed 42) | `A1 = A2 = I`; `A1 = 2I, A2 = I`; two random SPD matrices (seed 0) |
 | Discrepancies | l1 and squared l2 | l1 |
+
+**ADULT reference rule.** The ADULT `w*` is stored as the vector used for the paper's figures. It was fit with an L2-regularized logistic regression (`C = 1`, lbfgs) on the eight SCM features, with these details:
+
+- the label is income above 50K;
+- the model was trained on a stratified 80% training split (`random_state = 0`) of the combined UCI training and test files;
+- features were standardized with training-split statistics;
+- the coefficient vector was rescaled to unit norm.
+
+Re-running this procedure gives a vector with cosine similarity 0.9997 to the stored one. The comment above `W_STAR` in `experiments/adult/setup.py` lists every step.
 
 ## Data
 

@@ -45,7 +45,19 @@ EDGES = {
 
 DESIRABLE = ["edu_num", "workclass", "occupation"]
 
-# Ground-truth rule: logistic regression on the eight SCM features, projected onto B(1).
+# Ground-truth rule w*, stored as used for the paper's figures. It was fit in the original
+# ADULT notebook as follows:
+#   - data: UCI adult.data + adult.test, rows with missing values in the eight SCM
+#     variables dropped; label 1 = income >50K;
+#   - features in NODES order: sex (male = 1), age, western, married (Married-civ-spouse
+#     or Married-AF-spouse), education-num, PC1 score of one-hot workclass, PC1 score of
+#     one-hot occupation, hours-per-week;
+#   - 80/20 train/test split stratified by label (random_state = 0), features
+#     standardized with the training mean and standard deviation;
+#   - LogisticRegression(penalty="l2", C=1.0, solver="lbfgs", max_iter=5000), fit on
+#     the training split;
+#   - w* = coef / ||coef||_2, since ||coef||_2 > 1 (projection onto B(1)).
+# Re-running that procedure gives a vector with cosine similarity 0.9997 to this one.
 W_STAR = np.array([0.03446963, 0.27042602, 0.08781106, 0.72027963, 0.57990131,
                    -0.05836524, 0.08343161, 0.22916199])
 
@@ -68,11 +80,18 @@ def load() -> pd.DataFrame:
 
 
 def _first_pc(df: pd.DataFrame, column: str) -> np.ndarray:
-    """Standardized first principal-component score of a one-hot encoded categorical column."""
+    """Standardized first principal-component score of a one-hot encoded categorical column.
+
+    The SVD fixes a singular vector only up to sign, so the score is oriented to
+    correlate positively with education-num. This is the orientation used for the
+    paper's figures and for fitting W_STAR; with the opposite sign the results change.
+    """
     Xb = pd.get_dummies(df[column], dtype=float).sort_index(axis=1).to_numpy()
     Xb = Xb - Xb.mean(0, keepdims=True)
     _, _, Vt = np.linalg.svd(Xb, full_matrices=False)
     s = Xb @ Vt[0]
+    if np.corrcoef(s, df["education-num"].to_numpy(float))[0, 1] < 0:
+        s = -s
     return (s - s.mean()) / (s.std() or 1.0)
 
 
